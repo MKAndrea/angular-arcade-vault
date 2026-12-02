@@ -1,0 +1,78 @@
+<main class="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+  <div class="text-center">
+    <div class="inline-flex items-center gap-2 rounded-full bg-brand/10 border border-brand/20 px-4 py-1.5 text-xs font-bold uppercase tracking-widest text-brand mb-3">
+      🛡 Sala di Comando Centrale • Registro Ufficiale
+    </div>
+    <h1 class="font-display text-3xl font-extrabold tracking-tight text-white md:text-5xl">
+      BACHECA DELLE SPEDIZIONI
+    </h1>
+    <p class="mx-auto mt-3 max-w-2xl text-base text-muted leading-relaxed">
+      Esplora gli incarichi di caccia pubblicati dal Reame o dai cacciatori alleati, assegna le squadre e riscuoti il bottino.
+    </p>
+  </div>
+
+  <section
+    class="mx-auto mt-8 flex max-w-4xl flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-surface p-5 shadow-xl"
+  >
+    <div class="flex flex-1 items-center gap-3 min-w-[280px]">
+      <span class="text-muted">🔍</span>
+      <input
+        type="text"
+        [(ngModel)]="chiaveRicerca"
+        placeholder="Cerca per titolo, mostro, regione o mandante..."
+        class="w-full bg-transparent text-sm text-ink placeholder-muted outline-none"
+      />
+    </div>
+
+    <div class="flex flex-wrap items-center gap-4">
+      <select
+        [(ngModel)]="filtroDifficolta"
+        class="rounded-xl border border-line bg-page px-3 py-2 text-xs font-semibold text-ink outline-none focus:border-brand"
+      >
+        <option value="TUTTE">Tutti i Boss</option>
+        <option value="Normale">Normale</option>
+        <option value="Eroico">Eroico</option>
+        <option value="Mitico">Mitico</option>
+      </select>
+
+      <label class="flex cursor-pointer items-center gap-2.5 text-xs font-semibold text-ink">
+        <input
+          type="checkbox"
+          class="size-4 cursor-pointer accent-brand rounded"
+          [(ngModel)]="nascondiCompletate"
+        />
+        Solo incarichi attivi
+      </label>
+    </div>
+  </section>
+
+  <div class="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 place-items-center">
+    @for (missione of gildaService.missioni$(); track missione.id) {
+      @if (
+        (!nascondiCompletate || !missione.completata) &&
+        (filtroDifficolta === 'TUTTE' || missione.difficoltaBoss === filtroDifficolta) &&
+        (missione.titolo.toLowerCase().includes(chiaveRicerca.toLowerCase()) ||
+          missione.regione.toLowerCase().includes(chiaveRicerca.toLowerCase()) ||
+          missione.mandante.toLowerCase().includes(chiaveRicerca.toLowerCase()) ||
+          missione.descrizione.toLowerCase().includes(chiaveRicerca.toLowerCase()))
+      ) {
+        <app-card-missione
+          [missione]="missione"
+          (congedata)="ritiraMissione($event)"
+          (esitoAggiornato)="invertiEsito($event)"
+        />
+      }
+    } @empty {
+      <div class="col-span-full py-16 text-center text-muted">
+        <p class="text-lg font-semibold">Nessuna pergamena corrisponde ai criteri di ricerca.</p>
+        <button
+          type="button"
+          (click)="azzeraFiltri()"
+          class="mt-4 rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white"
+        >
+          Ripristina Filtri di Ricerca
+        </button>
+      </div>
+    }
+  </div>
+</main>

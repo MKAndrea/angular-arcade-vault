@@ -1,0 +1,130 @@
+<main class="mx-auto max-w-2xl px-4 py-10 sm:px-6">
+  <section class="rounded-3xl border border-line bg-surface p-6 shadow-2xl sm:p-10">
+    <div class="flex items-center justify-between">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+          Cancelleria Protetta
+        </p>
+        <h1 class="mt-1 font-display text-2xl font-extrabold text-white sm:text-3xl">
+          Affiggi Nuovo Contratto
+        </h1>
+      </div>
+      @if (gildaService.utenteAutenticato(); as u) {
+        <span class="rounded-xl bg-emerald-950 px-3 py-1 text-xs font-bold text-emerald-300 border border-emerald-800">
+          Ufficiale: {{ u.nome }}
+        </span>
+      }
+    </div>
+
+    <form [formGroup]="contrattoForm" (ngSubmit)="pubblicaContratto()" class="mt-8 space-y-5">
+      <div>
+        <label class="block text-sm font-semibold text-ink">Titolo dell'Incarico *</label>
+        <input
+          type="text"
+          formControlName="titolo"
+          placeholder="Es. Sterminio dei Troll"
+          class="mt-1.5 w-full rounded-xl border border-line bg-page px-4 py-3 text-sm text-ink outline-none focus:border-brand"
+        />
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+        <div>
+          <label class="block text-sm font-semibold text-ink">Regione o Territorio *</label>
+          <input
+            type="text"
+            formControlName="regione"
+            placeholder="Es. Gola di Ghiaccio"
+            class="mt-1.5 w-full rounded-xl border border-line bg-page px-4 py-3 text-sm text-ink outline-none focus:border-brand"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-ink">Mandante / Committente *</label>
+          <select
+            formControlName="mandante"
+            class="mt-1.5 w-full rounded-xl border border-line bg-page px-3.5 py-3 text-sm text-ink outline-none focus:border-brand"
+          >
+            <option value="Consiglio Reale">Consiglio Reale (Bastione)</option>
+            @for (cacciatore of gildaService.arruolati$(); track cacciatore.id) {
+              <option [value]="cacciatore.name">Alleato: {{ cacciatore.name }}</option>
+            }
+          </select>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+        <div>
+          <label class="block text-sm font-semibold text-ink">Grado (1-5) *</label>
+          <input
+            type="number"
+            formControlName="gradoPericolo"
+            min="1"
+            max="5"
+            class="mt-1.5 w-full rounded-xl border border-line bg-page px-4 py-3 text-sm text-ink outline-none focus:border-brand"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-ink">Ricompensa Oro *</label>
+          <input
+            type="number"
+            formControlName="ricompensaOro"
+            min="100"
+            step="100"
+            class="mt-1.5 w-full rounded-xl border border-line bg-page px-4 py-3 text-sm text-ink outline-none focus:border-brand"
+          />
+        </div>
+
+        <div>
+          <label class="block text-sm font-semibold text-ink">Difficoltà Boss *</label>
+          <select
+            formControlName="difficoltaBoss"
+            class="mt-1.5 w-full rounded-xl border border-line bg-page px-3.5 py-3 text-sm text-ink outline-none focus:border-brand"
+          >
+            <option value="Normale">Normale</option>
+            <option value="Eroico">Eroico</option>
+            <option value="Mitico">Mitico</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-ink">Durata Stima (Giorni) *</label>
+        <input
+          type="number"
+          formControlName="tempoStimatoGiorni"
+          min="1"
+          max="30"
+          class="mt-1.5 w-full rounded-xl border border-line bg-page px-4 py-3 text-sm text-ink outline-none focus:border-brand"
+        />
+      </div>
+
+      <div>
+        <label class="block text-sm font-semibold text-ink">Briefing Operativo *</label>
+        <textarea
+          rows="3"
+          formControlName="descrizione"
+          placeholder="Descrivi i dettagli..."
+          class="mt-1.5 w-full rounded-xl border border-line bg-page px-4 py-3 text-sm text-ink outline-none focus:border-brand"
+        ></textarea>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 border-t border-line pt-6">
+        <a
+          routerLink="/"
+          class="rounded-xl border border-line px-5 py-2.5 text-sm font-semibold text-muted hover:text-ink"
+        >
+          Annulla
+        </a>
+
+        <button
+          type="submit"
+          [disabled]="contrattoForm.invalid"
+          class="rounded-xl bg-brand px-6 py-2.5 text-sm font-semibold text-white shadow-lg hover:opacity-95 disabled:opacity-40"
+        >
+          Pubblica Incarico
+        </button>
+      </div>
+    </form>
+  </section>
+</main>
